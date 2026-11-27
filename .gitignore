@@ -1,1 +1,9 @@
 .workbuddy/
+# 密钥文件不提交到仓库
+.env
+# Python 缓存文件不提交
+__pycache__/
+*.pyc
+# 上传的文件与向量库数据不提交
+uploads/
+chroma_db/
