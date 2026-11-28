@@ -2,6 +2,8 @@
 from fastapi import FastAPI
 # 从 api.knowledge 导入路由对象，注册四个文档管理接口
 from api.knowledge import router as knowledge_router
+# 从 api.chat 导入路由对象，注册四个对话接口
+from api.chat import router as chat_router
 # 从 db.mysql_client 导入建表函数，启动时初始化表
 from db.mysql_client import init_table
 
@@ -22,6 +24,8 @@ def startup():
 
 # 注册文档管理相关的路由
 app.include_router(knowledge_router)
+# 注册对话相关的路由
+app.include_router(chat_router)
 
 # 定义根路径接口，用于健康检查
 @app.get("/")

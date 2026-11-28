@@ -77,5 +77,22 @@ CONTENT_TYPES = {
     "csv": "text/csv; charset=utf-8",
 }
 
+# 对话大模型名称，按需求默认 deepseek-flash
+CHAT_MODEL = os.getenv("CHAT_MODEL", "deepseek-flash")
+# 记忆压缩模型名称，使用阿里云百炼 qwen3.8-flash
+COMPRESS_MODEL = os.getenv("COMPRESS_MODEL", "qwen3.8-flash")
+# 阿里云百炼 OpenAI 兼容接口地址，用于调用压缩模型
+DASHSCOPE_BASE_URL = os.getenv("DASHSCOPE_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
+# 触发记忆压缩的历史条数阈值，默认 100 条
+MEMORY_COMPRESS_THRESHOLD = int(os.getenv("MEMORY_COMPRESS_THRESHOLD", "100"))
+# 压缩时保留不被压缩的最近记忆条数，默认 10 条
+MEMORY_KEEP_RECENT = int(os.getenv("MEMORY_KEEP_RECENT", "10"))
+# 联网搜索默认开关，默认关闭
+ENABLE_SEARCH_DEFAULT = os.getenv("ENABLE_SEARCH_DEFAULT", "false").lower() == "true"
+# 向量检索默认返回的片段数量
+TOP_K_DEFAULT = int(os.getenv("TOP_K_DEFAULT", "5"))
+# 向量检索允许的最大片段数量
+TOP_K_MAX = int(os.getenv("TOP_K_MAX", "20"))
+
 # 确保本地文件存储根目录存在
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)

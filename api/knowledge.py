@@ -146,6 +146,14 @@ def list_documents(
     # 返回成功响应
     return success({"total": total, "list": documents})
 
+# 查询所有知识库 ID 列表接口
+@router.get("/knowledge/kb_ids")
+def list_kb_ids():
+    # 从数据库查询按 kb_id 分组去重后的知识库 ID 列表
+    kb_ids = mysql_client.list_kb_ids()
+    # 返回成功响应，只携带知识库 ID 字段
+    return success({"kb_ids": kb_ids})
+
 # 删除文档接口，同步删除源文件、MySQL 记录和向量
 @router.delete("/knowledge/documents/{document_id}")
 def delete_document(document_id: int):

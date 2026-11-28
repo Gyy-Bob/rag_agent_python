@@ -54,6 +54,46 @@ def init_table():
         cursor.execute(sql)
     # 关闭数据库连接
     conn.close()
+    # 继续初始化对话相关的两张表
+    init_chat_tables()
+
+# 初始化对话相关表，若不存在则创建会话表和记忆表
+def init_chat_tables():
+    # 建立数据库连接
+    conn = get_connection()
+    # 创建会话表的 SQL 语句
+    session_sql = """
+    CREATE TABLE IF NOT EXISTS chat_session (
+        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+        session_uuid VARCHAR(64) NOT NULL,
+        title VARCHAR(255) NOT NULL DEFAULT '新会话',
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY uk_chat_session_uuid (session_uuid),
+        INDEX idx_chat_session_updated_at (updated_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    """
+    # 创建记忆表的 SQL 语句
+    memory_sql = """
+    CREATE TABLE IF NOT EXISTS chat_memory (
+        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+        session_id BIGINT NOT NULL,
+        role VARCHAR(16) NOT NULL,
+        content TEXT NOT NULL,
+        images JSON DEFAULT NULL,
+        is_summary TINYINT NOT NULL DEFAULT 0,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_chat_memory_session (session_id, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    """
+    # 获取游标并执行两条建表语句
+    with conn.cursor() as cursor:
+        # 创建会话表
+        cursor.execute(session_sql)
+        # 创建记忆表
+        cursor.execute(memory_sql)
+    # 关闭数据库连接
+    conn.close()
 
 # 插入一条文档记录并返回新文档的主键 ID
 def insert_document(kb_id, domain, file_name, file_format, file_size, storage_path, chunk_count):
@@ -182,6 +222,23 @@ def list_documents(kb_id=None, file_name=None, start_time=None, end_time=None, p
     conn.close()
     # 返回文档列表
     return documents
+
+# 查询所有知识库 ID，按 kb_id 分组去重并按字典序返回
+def list_kb_ids():
+    # 建立数据库连接
+    conn = get_connection()
+    # 只查询 kb_id 字段，用 GROUP BY 去重
+    sql = "SELECT kb_id FROM kb_document GROUP BY kb_id ORDER BY kb_id ASC"
+    # 获取游标并执行分组查询
+    with conn.cursor() as cursor:
+        # 执行查询语句
+        cursor.execute(sql)
+        # 取得全部记录
+        rows = cursor.fetchall()
+    # 关闭数据库连接
+    conn.close()
+    # 把字典列表转成 kb_id 字符串列表
+    return [row["kb_id"] for row in rows]
 
 # 根据文档 ID 删除 MySQL 记录
 def delete_document(document_id):
